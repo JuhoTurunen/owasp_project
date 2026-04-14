@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html>
+<head><title>Messaging App</title></head>
+<body>
+    <h1>Messaging App</h1>
+    {% if user.is_authenticated %}
+        <p>Welcome, {{ user.username }}! <br><br> <a href="{% url 'logout' %}">Logout</a></p>
+        
+        <h2>Write a Message</h2>
+        <form action="{% url 'post_message' %}" method="post">
+            {% csrf_token %}
+            <textarea name="content" rows="3" cols="30"></textarea><br>
+            <input type="submit" value="Post">
+        </form>
+    {% else %}
+        <p><a href="{% url 'login' %}">Login</a> | <a href="{% url 'register' %}">Register</a></p>
+    {% endif %}
+
+    <h2>Search</h2>
+    <form action="{% url 'search_messages' %}" method="get">
+        <input type="text" name="q" placeholder="Search...">
+        <input type="submit" value="Search">
+    </form>
+
+    <h2>Messages</h2>
+    <ul>
+        {% for message in messages %}
+            <li>
+                <strong>{{ message.author.username }}</strong>: {{ message.content }}
+                {% if user.is_authenticated and user == message.author %}
+                    - <a href="{% url 'delete_message' message.id %}">Delete</a>
+                {% endif %}
+            </li>
+        {% empty %}
+            <li>No messages found.</li>
+        {% endfor %}
+    </ul>
+</body>
+</html>
